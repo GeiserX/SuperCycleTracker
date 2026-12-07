@@ -129,7 +129,7 @@ The assistant is an optional Python plugin. The [plugin contract](docs/DESIGN.md
 
 ## Support this project
 
-**Disclosure.** The links below are affiliate links. The maintainer may earn a commission if you sign up or buy through them, at no extra cost to you.
+**Disclosure.** The provider offers below use affiliate links. The maintainer may earn a commission if you sign up or buy through them, at no extra cost to you.
 
 - [20% off your first Hostinger VPS plan](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB) with code `ZETQINFOOMAB`.
 - [$20 in starter credit on Railway](https://railway.com?referralCode=QfZlHJ).
