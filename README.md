@@ -22,9 +22,9 @@ SuperCycleTracker is a menstrual cycle tracker that lives in a Telegram group. I
 - In the group it reads replies to the bot, answers to its questions, commands, and messages that mention it when Telegram delivers them; as a group admin it reads all of her messages. Voice notes from her or an admin are always heard, when the plugin can transcribe, and their photos, videos, stickers and files of any kind always reach the assistant. It also answers private chats with her or an admin.
 - Works without any AI: buttons and `/anotar` write records directly. An optional assistant plugin reads free text and answers questions.
 - The assistant reads the shared assistant principles first, in English or Spanish (`supercycletracker/principles/`): twelve rules on whom it answers, buttons, offers, privacy and honest results. The bot's own rules in `rules.md` follow them and only add what is specific to tracking a cycle. The files are copied unchanged from the shared text, and a test pins their hashes.
-- Every message the bot will answer shows a 👀 the moment it arrives, so nobody wonders during a long answer whether it was seen. A burst of messages gets one answer, and what she writes while it thinks joins that answer. An edited message is taken into account. Choices come as buttons she can tap or ignore, and an action the assistant wants to take waits for Approve or Reject.
+- The bot marks messages it will answer with an eyes reaction. It groups bursts into one answer. A message or edit that arrives while it works joins that answer if the assistant takes it in; otherwise it goes with the next turn. Records the assistant writes are applied directly; an action it asks to take waits for Approve or Reject. Two calendar taps count as that approval: a reminder's calendar button approves the turn's first calendar entry only if that entry is at the reminder's time, whatever its title (an entry at any other time uses up the tap and still waits for Approve), and the plan's calendar button approves the entries it listed, matched exactly. Taps are checked in the order they were made. When a reminder tap comes before a plan tap in the same turn, the reminder's tap takes the turn's first entry, so that entry waits for Approve unless it is at the reminder's time, even if it matches a plan entry. When the plan tap comes first, an entry that matches the plan is approved without using up the reminder's tap, so the reminder's tap goes to the first entry the plan did not approve.
 - Optionally reads the rest of the group as context, marked as not addressed to it, and keeps a chat log so a fresh conversation starts from the last two weeks of the chat. A remark between people is never taken as an order.
-- Optionally (`answer_scope: all`) takes her and the admins' group messages without a mention as meant for it too: it acts on what they say, answers with a 👍 when that is enough, in words when they ask something or change what someone has to do, and leaves a 👀 («read») on talk that has nothing for it, so no message is left with nothing under it.
+- With `answer_scope: all`, even messages without a mention from her or an admin get a reply or a reaction. A thumbs-up acknowledges a message, and an eyes reaction marks it as read.
 - Offers what it can do instead of doing it unasked: a reminder here or in her calendar, or the predicted phases and next period as calendar entries, with buttons. Without an answer nothing happens, and `/recordatorios` lists and cancels the reminders set.
 - Every string is translatable. English and Spanish ship.
 - Keeps the records in a private git repository you own, one commit per check-in, with `/deshacer` as undo.
@@ -125,22 +125,18 @@ English aliases work too: `/today`, `/summary`, `/log`, `/time`, `/undo`, `/remi
 
 ## The assistant plugin
 
-The plugin is one Python file in the data directory, so the app never knows which AI sits behind it.
+The assistant is an optional Python plugin. The [plugin contract](docs/DESIGN.md#6-the-plugin-contract-public-app--assistant-plugin) describes the interface. The [example plugin](tests/fixtures/fake_plugin.py) shows requests, replies, and actions.
 
-```python
-def converse(turn: dict, settings: dict) -> dict | str: ...  # required
-def forget(conversation: str, settings: dict) -> None: ...  # optional, called by /nuevo
-# optional, the text of a voice note
-def transcribe(audio: bytes, mime: str, language: str, settings: dict) -> str: ...
-# optional, a person's answer to an action the assistant asked to take
-def answer(request: dict, decision: dict, settings: dict) -> dict: ...
-```
+## Useful tools & discounts
 
-`turn` has `conversation` (what the plugin returned last time in this chat, or `None`), `rules`, `context`, `files` (`{"cycle/log.jsonl": <whole file>}`), `new` (her lines the plugin has not kept yet), `attachments` (the photos and files those lines name, `{"name": "inbox/<id>-<name>", "mime", "data": bytes, "from"}`) and `chat` (`{"id", "user"}`: the Telegram chat of the turn and who started it). `settings` is the `assistant:` block minus `plugin` and `instructions`. Return a string, or `{"text", "conversation", "kept", "later"}`; `later` is an optional callable the app runs on a background thread after posting the text, posting the string it returns. The text may end with one fenced `record` block, and one `settings` block when she asks to change the ask hour. The app validates each, all or nothing, and writes the confirmation itself from what it saved. `kept: false` counts as a failed turn: nothing is applied and her lines go again with the next one. The plugin must return before `timeout_s`.
+If you want to run the bot for your household on a server of your own, these pair well with it:
 
-While it works, the plugin may call `turn["incoming"]()` for the messages that arrived since the turn started and name the ones its answer covered in `covers`; the rest go with the next turn. It may offer choices as buttons (`options`, or an `options` block in the text). A plugin that defines `answer` also gets `turn["ask"]`, which posts an action the assistant wants to take with Approve and Reject and calls `answer` on the tap.
+- **[Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB)** — a VPS to run the bot around the clock; **up to 20% off** your first 12+ month plan (new customers, code `ZETQINFOOMAB`).
+- **[Railway](https://railway.com?referralCode=QfZlHJ)** — run the bot with no server to look after; **$20 credit** when you upgrade to a paid plan.
+- **[CashPilot](https://github.com/GeiserX/CashPilot)** — another project by the same author: a self-hosted dashboard that puts idle homelab hardware to work.
+- More tools and discounts across GeiserX projects: **[geiserx.github.io/referrals](https://geiserx.github.io/referrals/)**.
 
-[`tests/fixtures/fake_plugin.py`](tests/fixtures/fake_plugin.py) is a scripted example. The full design is in [`docs/DESIGN.md`](docs/DESIGN.md).
+<sub>Some links above may be affiliate links — if you use them, the author may earn a small commission at no extra cost to you, which helps keep this project maintained. Direct support: [GitHub Sponsors](https://github.com/sponsors/geiserx) · [Buy Me a Coffee](https://www.buymeacoffee.com/geiser).</sub>
 
 ## License
 
